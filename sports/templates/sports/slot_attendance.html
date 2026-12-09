@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Посещаемость — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'sports:schedule' %}">Спортзал</a> / Посещаемость</p>
+<h1>{{ slot.sport_object.name }} · {{ slot.get_weekday_display }} {{ slot.start_time }}–{{ slot.end_time }}</h1>
+{% if participants %}<form method="post" class="card form">{% csrf_token %}{% for item in participants %}<label class="check-row"><input type="checkbox" name="present" value="{{ item.booking.id }}" {% if item.attendance.status == "PRESENT" %}checked{% endif %}>{{ item.booking.employee.full_name }} ({{ item.booking.employee.tab_number }})</label>{% endfor %}<button class="button" type="submit">Сохранить отметки</button></form>
+{% else %}<div class="card empty-state"><p>Список участников занятия {{ slot_id }} пока пуст.</p></div>{% endif %}
+{% endblock %}

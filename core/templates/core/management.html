@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Управление — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow">Только для руководителя</p>
+<h1>Панель управления</h1>
+<div class="actions management-actions"><a class="button" href="{% url 'lodging:upload' %}">Загрузить вахту →</a><a class="button button-secondary" href="{% url 'lodging:manage_stays' %}">Ручное управление проживанием</a><a class="button button-secondary" href="{% url 'lodging:rooms' %}">Комнаты и койки</a></div>
+<section class="grid">
+    <article class="card"><h2>Основной процесс</h2><p>Загрузите Excel вахты. После обработки здесь появится отчёт, а сотрудникам придут уведомления о комнате и датах. Если нужно исправить отдельное заселение или добавить человека вручную, откройте управление проживающими.</p><a class="button" href="{% url 'lodging:upload' %}">Загрузить Excel вахты</a><a class="button button-secondary management-card-button" href="{% url 'lodging:manage_stays' %}">Добавить / удалить проживание</a></article>
+    <article class="card"><h2>Данные в системе</h2><p>Лагеря: {{ counts.camps }} · Сотрудники: {{ counts.employees }}</p><p>Комнаты: {{ counts.rooms }} · Койко-места: {{ counts.beds }} · Проживания: {{ counts.stays }}</p><p>Спортивные объекты: {{ counts.sport_objects }} · Занятия: {{ counts.sport_slots }}</p></article>
+</section>
+<section class="section-block">
+    <div class="page-heading"><div><h2>Последние заселения</h2><p class="muted">Быстрый обзор последних записей. Изменить их можно в управлении проживающими.</p></div><a href="{% url 'lodging:manage_stays' %}">Все записи →</a></div>
+    {% if recent_stays %}<div class="card table-wrap"><table><thead><tr><th>Сотрудник</th><th>Комната</th><th>Койка</th><th>Период</th></tr></thead><tbody>{% for stay in recent_stays %}<tr><td>{{ stay.employee.full_name }} <span class="muted">· {{ stay.employee.tab_number }}</span></td><td>{{ stay.bed.room.number }}</td><td>{{ stay.bed.code }}</td><td>{{ stay.check_in|date:"d.m.Y" }} — {{ stay.check_out|date:"d.m.Y" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="card empty-state">Записей о проживании пока нет.</div>{% endif %}
+</section>
+<section class="section-block"><h2>Импорт справочников</h2><div class="grid">
+{% for key, item in imports.items %}<article class="card"><h3>{{ item.0 }}</h3><p>{{ item.2 }}</p><a class="button button-secondary" href="{% url 'core:import_data' key %}">Загрузить CSV</a></article>{% endfor %}
+</div></section>
+<section class="section-block"><h2>История загрузок вахты</h2>
+{% if batches %}<div class="card table-wrap"><table><thead><tr><th>Дата</th><th>Файл</th><th>Статус</th><th>Размещено</th><th>Без места</th><th></th></tr></thead><tbody>
+{% for batch in batches %}<tr><td>{{ batch.uploaded_at|date:"d.m.Y H:i" }}</td><td>{{ batch.source_filename }}</td><td>{{ batch.get_status_display }}</td><td>{{ batch.allocated_count }}</td><td>{{ batch.unassigned_count }}</td><td><a href="{% url 'lodging:allocation_result' batch.id %}">Открыть</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card empty-state">Загрузок пока нет.</div>{% endif %}
+</section>
+<div class="actions"><a href="{% url 'lodging:rooms' %}">Комнаты</a><a href="{% url 'lodging:unassigned' %}">Без места</a><a href="{% url 'admin:index' %}">Расширенная админка</a></div>
+{% endblock %}

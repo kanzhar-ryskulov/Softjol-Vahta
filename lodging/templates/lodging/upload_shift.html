@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Загрузка вахты — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow">Кадровая служба · расселение</p>
+<h1>Загрузка вахты</h1>
+<p class="muted">Добавьте Excel-файл со списком заезда. Система проверит сотрудников, подберёт свободные койки на указанные даты и подготовит персональные уведомления.</p>
+<div class="steps-grid">
+    <div class="step-card"><strong>01 · Загрузите</strong><p>Выберите файл Excel со списком сотрудников и датами вахты.</p></div>
+    <div class="step-card"><strong>02 · Проверьте</strong><p>Посмотрите назначенные комнаты и список тех, кому места не хватило.</p></div>
+    <div class="step-card"><strong>03 · Управляйте</strong><p>Откройте отчёт позже, проверьте даты или отмените ошибочную загрузку.</p></div>
+</div>
+<form class="card form upload-panel" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="button" type="submit">Загрузить и расселить →</button>
+</form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Комната {{ room.number }} — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'lodging:overview' %}">Расселение</a> / {{ room.building.camp.name }} / {{ room.building.code }}</p>
+<h1>Комната {{ room.number }}</h1>
+{% if beds %}<div class="grid">{% for bed in beds %}<div class="card"><h2>{{ bed.code }}</h2><p>Основное место: {{ bed.primary_worker_tab|default:"не закреплено" }}</p><p>Сменщик: {{ bed.secondary_worker_tab|default:"не закреплён" }}</p>
+{% for stay in bed.stay_set.all %}<p>{{ stay.employee.full_name }} ({{ stay.check_in }} — {{ stay.check_out }})</p>{% empty %}<p>Проживаний нет.</p>{% endfor %}</div>{% endfor %}</div>
+{% else %}<div class="card empty-state"><p>Данные о койко-местах пока не загружены.</p></div>{% endif %}
+{% endblock %}

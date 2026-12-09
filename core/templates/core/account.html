@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Мой кабинет — Джеруй{% endblock %}
+{% block content %}
+{% if employee %}
+    <p class="eyebrow">Личный кабинет · {{ employee.camp.name }}</p>
+    <div class="page-heading account-heading">
+        <div><h1>Здравствуйте, {{ employee.full_name }}</h1><p class="muted">Табельный № {{ employee.tab_number }} · {{ employee.get_shift_type_display }} смена</p></div>
+        <a class="button" href="{% url 'sports:schedule' %}">Выбрать занятие →</a>
+    </div>
+
+    <div class="stats-grid account-stats">
+        <article class="stat-card"><strong>{% if current_stay %}{{ current_stay.bed.room.number }}{% elif next_stay %}Скоро{% else %}—{% endif %}</strong><span>{% if current_stay %}ваша комната сейчас{% elif next_stay %}предстоящее заселение{% else %}комната пока не назначена{% endif %}</span></article>
+        <article class="stat-card"><strong>{{ bookings|length }}</strong><span>активных записей на занятия</span></article>
+        <article class="stat-card"><strong>{{ unread_notifications }}</strong><span>непрочитанных уведомлений</span></article>
+    </div>
+
+    {% if current_stay %}
+    <section class="current-stay-card">
+        <div><p class="eyebrow">Вы проживаете здесь</p><h2>{{ current_stay.bed.room.number }} · место {{ current_stay.bed.code }}</h2>
+        <p>{{ current_stay.bed.room.building.camp.name }}, корпус {{ current_stay.bed.room.building.code }}</p>
+        <p class="muted">С {{ current_stay.check_in|date:"d.m.Y" }} по {{ current_stay.check_out|date:"d.m.Y" }}</p></div>
+        <span class="stay-status">Заселены</span>
+    </section>
+    {% elif next_stay %}
+    <section class="current-stay-card"><div><p class="eyebrow">Следующее заселение</p><h2>{{ next_stay.bed.room.number }} · место {{ next_stay.bed.code }}</h2><p>{{ next_stay.bed.room.building.camp.name }}, корпус {{ next_stay.bed.room.building.code }}</p><p class="muted">Заезд {{ next_stay.check_in|date:"d.m.Y" }} · выезд {{ next_stay.check_out|date:"d.m.Y" }}</p></div><span class="stay-status stay-status-upcoming">Скоро</span></section>
+    {% else %}
+    <section class="card empty-state"><h2>Новое заселение ещё не назначено</h2><p>Когда руководитель загрузит график вахты, информация о комнате и датах появится здесь. Мы также покажем уведомление в кабинете.</p></section>
+    {% endif %}
+
+    <section class="section-block">
+        <div class="page-heading"><h2>Уведомления</h2></div>
+        {% if notifications %}<div class="grid">{% for notification in notifications %}<article class="card notification-card"><p class="eyebrow">{{ notification.created_at|date:"d.m.Y H:i" }}{% if not notification.is_read %}<span class="unread-dot"> · Новое</span>{% endif %}</p><h3>{{ notification.title }}</h3><p>{{ notification.message }}</p></article>{% endfor %}</div>
+        {% else %}<div class="card empty-state">Пока уведомлений нет. Здесь появятся сообщения о расселении.</div>{% endif %}
+    </section>
+
+    <section class="section-block">
+        <div class="page-heading"><h2>План проживания</h2></div>
+        {% if stays %}<div class="card table-wrap"><table><thead><tr><th>Лагерь</th><th>Корпус</th><th>Комната</th><th>Койка</th><th>Заезд</th><th>Выезд</th></tr></thead><tbody>
+        {% for stay in stays %}<tr><td>{{ stay.bed.room.building.camp.name }}</td><td>{{ stay.bed.room.building.code }}</td><td>{{ stay.bed.room.number }}</td><td>{{ stay.bed.code }}</td><td>{{ stay.check_in|date:"d.m.Y" }}</td><td>{{ stay.check_out|date:"d.m.Y" }}</td></tr>{% endfor %}
+        </tbody></table></div>{% else %}<div class="card empty-state">Будущих и текущих заселений пока нет.</div>{% endif %}
+    </section>
+
+    <section class="section-block">
+        <div class="page-heading"><h2>Мои занятия</h2><a href="{% url 'sports:schedule' %}">Полное расписание →</a></div>
+        {% if bookings %}<div class="card table-wrap"><table><thead><tr><th>День</th><th>Время</th><th>Занятие</th><th>Объект</th></tr></thead><tbody>
+        {% for booking in bookings %}<tr><td>{{ booking.slot.get_weekday_display }}</td><td>{{ booking.slot.start_time }}–{{ booking.slot.end_time }}</td><td>{{ booking.slot.slot_type }}</td><td>{{ booking.slot.sport_object.name }}</td></tr>{% endfor %}
+        </tbody></table></div>{% else %}<div class="card empty-state">Активных записей пока нет. <a href="{% url 'sports:schedule' %}">Посмотреть расписание секций</a>.</div>{% endif %}
+    </section>
+{% elif user.is_staff %}
+    <p class="eyebrow">Рабочее пространство руководителя</p>
+    <h1>Здравствуйте, {{ user.get_full_name|default:user.username }}</h1>
+    <p class="muted">Быстрый доступ к основным задачам лагеря.</p>
+    <div class="grid manager-shortcuts">
+        <article class="card"><span class="role-number">01</span><h2>Расселение по Excel</h2><p>Загрузите график заезда, получите список комнат и отправьте сотрудникам уведомления о заселении.</p><a class="button" href="{% url 'lodging:upload' %}">Загрузить вахту →</a></article>
+        <article class="card"><span class="role-number">02</span><h2>Проживающие</h2><p>Добавляйте ручные заселения, просматривайте список и удаляйте ошибочные записи.</p><a class="button" href="{% url 'lodging:manage_stays' %}">Управлять проживанием →</a></article>
+        <article class="card"><span class="role-number">03</span><h2>Панель управления</h2><p>Справочники лагерей, сотрудников, комнат, спортивных объектов и история загрузок.</p><a class="button button-secondary" href="{% url 'core:management' %}">Открыть управление →</a></article>
+    </div>
+    <div class="actions"><a class="button button-secondary" href="{% url 'admin:index' %}">Расширенная админка</a></div>
+{% else %}
+    <p class="eyebrow">Личный кабинет</p><h1>Профиль сотрудника не привязан</h1>
+    <div class="card empty-state">Обратитесь к руководителю, чтобы привязать аккаунт к вашему табельному номеру.</div>
+{% endif %}
+{% endblock %}

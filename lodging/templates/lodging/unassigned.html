@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Без места — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow">Расселение</p><h1>Сотрудники без места</h1>
+{% if employees %}<div class="card table-wrap"><table><thead><tr><th>Таб. №</th><th>ФИО</th><th>Лагерь</th><th>Смена</th><th>Причина</th></tr></thead><tbody>{% for employee in employees %}<tr><td>{{ employee.tab_number|default:"—" }}</td><td>{{ employee.full_name }}</td><td>{{ employee.camp_name }}</td><td>{{ employee.get_shift_type_display|default:"—" }}</td><td>{{ employee.reason }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card empty-state"><p>Список появится после загрузки вахты и распределения по комнатам.</p></div>{% endif %}
+{% endblock %}

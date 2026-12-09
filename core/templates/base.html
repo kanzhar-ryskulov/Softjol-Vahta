@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6f2">
+    <meta name="description" content="Платформа управления вахтовыми лагерями компании Альянс Алтын на месторождении Джеруй.">
+    <title>{% block title %}Джеруй — Альянс Алтын{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'core:index' %}"><span>АЛЬЯНС<br>АЛТЫН</span><small>Джеруй · вахтовый городок</small></a>
+        <nav aria-label="Основная навигация">
+            {% if user.is_authenticated %}
+                <a href="{% url 'core:account' %}">Мой кабинет</a>
+                <a href="{% url 'sports:schedule' %}">Спортзал</a>
+                {% if user.is_staff %}<a href="{% url 'lodging:rooms' %}">Комнаты</a><a href="{% url 'lodging:manage_stays' %}">Проживающие</a><a href="{% url 'core:management' %}">Управление</a><a href="{% url 'admin:index' %}">Админка</a>{% endif %}
+                <form method="post" action="{% url 'core:logout' %}" class="nav-form">{% csrf_token %}<button type="submit" class="link-button">Выйти</button></form>
+            {% else %}<a href="{% url 'core:login' %}">Войти</a>{% endif %}
+        </nav>
+    </header>
+    <main class="container">
+        {% if messages %}<div class="messages">{% for message in messages %}<div class="message message-{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">Альянс Алтын · Джеруй <span aria-hidden="true">·</span> Управление вахтовыми лагерями</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Результат расселения — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow">Отчёт по загрузке вахты</p>
+<h1>Результат расселения</h1>
+<div class="report-summary"><p><strong>{{ batch.source_filename }}</strong><br><span class="muted">Загружен {{ batch.uploaded_at|date:"d.m.Y H:i" }} · Статус: {{ batch.get_status_display }}</span></p>
+<div class="stats-grid"><div class="stat-card"><strong>{{ allocated_count }}</strong><span>сотрудников размещено</span></div><div class="stat-card"><strong>{{ unassigned_count }}</strong><span>сотрудников без места</span></div></div></div>
+
+{% if batch.status == "CANCELLED" %}<div class="card empty-state"><h2>Эта загрузка отменена</h2><p>Её заселения и уведомления удалены. Историческая запись сохранена.</p></div>
+{% else %}
+
+<section class="section-block">
+    <h2>Кому назначено место</h2>
+    {% if stays %}<div class="card table-wrap"><table><thead><tr><th>Сотрудник</th><th>Таб. №</th><th>Лагерь</th><th>Корпус</th><th>Комната</th><th>Койка</th><th>Даты</th></tr></thead><tbody>
+    {% for stay in stays %}<tr><td>{{ stay.employee.full_name }}</td><td>{{ stay.employee.tab_number }}</td><td>{{ stay.bed.room.building.camp.name }}</td><td>{{ stay.bed.room.building.code }}</td><td><a href="{% url 'lodging:room_detail' stay.bed.room.id %}">{{ stay.bed.room.number }}</a></td><td>{{ stay.bed.code }}</td><td>{{ stay.check_in }} — {{ stay.check_out }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="card empty-state">В этом файле нет сотрудников для заселения.</div>{% endif %}
+</section>
+
+<section class="section-block">
+    <h2>Кому не хватило места</h2>
+    {% if unassigned %}<div class="card table-wrap"><table><thead><tr><th>Сотрудник</th><th>Таб. №</th><th>Лагерь</th><th>Причина</th></tr></thead><tbody>
+    {% for item in unassigned %}<tr><td>{{ item.full_name }}</td><td>{{ item.tab_number|default:"—" }}</td><td>{{ item.camp_name|default:"—" }}</td><td>{{ item.reason }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="card empty-state">Все сотрудники получили место.</div>{% endif %}
+</section>
+<form class="danger-zone" method="post" action="{% url 'lodging:cancel_allocation' batch.id %}" onsubmit="return confirm('Отменить эту загрузку? Её заселения и уведомления сотрудников будут удалены.');">
+    {% csrf_token %}
+    <button class="button button-secondary" type="submit">Отменить эту загрузку</button>
+</form>
+{% endif %}
+
+<div class="actions"><a class="button" href="{% url 'lodging:rooms' %}">Открыть комнаты</a><a class="button button-secondary" href="{% url 'lodging:upload' %}">Загрузить новую вахту</a><a href="{% url 'core:management' %}">История загрузок</a></div>
+{% endblock %}

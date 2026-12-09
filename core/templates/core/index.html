@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Джеруй — Альянс Алтын{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-topline">
+        <div class="hero-mark">АЛЬЯНС<br>АЛТЫН</div>
+        <span class="hero-caption">Золотодобывающая компания<br>и вахтовый лагерь «Джеруй»</span>
+    </div>
+    <p class="eyebrow">Люди · территория · возможности</p>
+    <h1>Золото начинается с команды</h1>
+    <p class="hero-copy">Альянс Алтын добывает золото на месторождении Джеруй. Эта платформа помогает сотрудникам удобно жить, отдыхать и заниматься спортом между сменами.</p>
+    <div class="actions">
+        {% if user.is_staff %}<a class="button" href="{% url 'core:management' %}">Панель управления <span aria-hidden="true">→</span></a>{% endif %}
+        {% if user.is_authenticated %}<a class="button button-secondary" href="{% url 'core:account' %}">Мой кабинет</a><a class="button button-secondary" href="{% url 'sports:schedule' %}">Расписание секций</a>
+        {% else %}<a class="button" href="{% url 'core:login' %}">Войти в кабинет <span aria-hidden="true">→</span></a>{% endif %}
+    </div>
+</section>
+
+<nav class="home-links" aria-label="Разделы сайта">
+    <a href="#about">О проекте</a>
+    {% if user.is_staff %}<a href="{% url 'lodging:rooms' %}">Расселение</a><a href="{% url 'core:management' %}">Управление</a>{% endif %}
+    {% if user.is_authenticated %}<a href="{% url 'sports:schedule' %}">Спорт и секции</a>{% endif %}
+    {% if not user.is_authenticated %}<a href="{% url 'core:login' %}">Вход сотрудника</a>{% endif %}
+</nav>
+
+<section id="about" class="section-block">
+    <p class="eyebrow">Сервисы лагеря</p>
+    <h2>Всё необходимое — в одном месте</h2>
+    <div class="cards-grid">
+        {% if user.is_staff %}
+        <article class="card role-card">
+            <span class="role-number">01</span>
+            <h2>Кадровая служба</h2>
+            <p>Загрузите список вахты и получите понятный результат расселения с комнатами, койками и датами.</p>
+            <ul><li>Обработка списка заезда</li><li>Проверка свободных мест</li><li>Уведомления сотрудникам</li></ul>
+            <a class="button" href="{% url 'lodging:upload' %}">Загрузить вахту →</a>
+        </article>
+        <article class="card role-card">
+            <span class="role-number">02</span>
+            <h2>Комендант лагеря</h2>
+            <p>Проверяйте занятость комнат и койко-мест, находите сотрудника и корректируйте расселение.</p>
+            <ul><li>Комнаты и корпуса</li><li>Проживания по датам</li><li>Список сотрудников без места</li></ul>
+            <a class="button button-secondary" href="{% url 'lodging:rooms' %}">Открыть расселение →</a>
+        </article>
+        {% endif %}
+        {% if user.is_authenticated and not user.is_staff %}
+        <article class="card role-card">
+            <span class="role-number">01</span>
+            <h2>Личный кабинет</h2>
+            <p>Посмотрите назначенную комнату, койко-место и даты проживания. Уведомления о расселении будут здесь.</p>
+            <a class="button" href="{% url 'core:account' %}">Моё проживание →</a>
+        </article>
+        {% endif %}
+        <article class="card role-card">
+            <span class="role-number">{% if user.is_staff %}03{% else %}02{% endif %}</span>
+            <h2>Спорт и секции</h2>
+            <p>Выберите занятие в своём лагере, посмотрите расписание и запишитесь, пока есть свободные места.</p>
+            <ul><li>Фитнес и спортивные секции</li><li>Расписание по дням недели</li><li>Запись с учётом вместимости</li></ul>
+            {% if user.is_authenticated %}<a class="button button-secondary" href="{% url 'sports:schedule' %}">Расписание и запись →</a>{% else %}<a class="button button-secondary" href="{% url 'core:login' %}">Войти и посмотреть →</a>{% endif %}
+        </article>
+        {% if user.is_staff %}
+        <article class="card role-card">
+            <span class="role-number">04</span>
+            <h2>Руководитель и инструктор</h2>
+            <p>Управляйте справочниками лагеря и отмечайте посещаемость занятий по списку записавшихся.</p>
+            <ul><li>Импорт сотрудников и комнат</li><li>История загрузок вахты</li><li>Отметка посещаемости</li></ul>
+            <a class="button button-secondary" href="{% url 'core:management' %}">Открыть управление →</a>
+        </article>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

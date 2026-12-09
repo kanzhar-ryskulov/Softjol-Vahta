@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Комнаты и места — Джеруй{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">Расселение</p><h1>Комнаты и койко-места</h1></div>
+    <a class="button" href="{% url 'lodging:upload' %}">Загрузить вахту</a>
+</div>
+{% if rooms %}
+<div class="card table-wrap"><table><thead><tr><th>Лагерь</th><th>Корпус</th><th>Комната</th><th>Этаж</th><th>Мест</th><th>Статус</th></tr></thead><tbody>
+{% for room in rooms %}<tr><td>{{ room.building.camp.name }}</td><td>{{ room.building.code }}</td><td><a href="{% url 'lodging:room_detail' room.id %}">{{ room.number }}</a></td><td>{{ room.floor }}</td><td>{{ room.bed_set.count }}/{{ room.beds_capacity }}</td><td>{{ room.get_status_display }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="card empty-state"><h2>Пока нет данных</h2><p>Сначала импортируйте список комнат через CSV или добавьте их в админке.</p><a href="{% url 'lodging:upload' %}">Загрузить вахту</a></div>{% endif %}
+{% endblock %}

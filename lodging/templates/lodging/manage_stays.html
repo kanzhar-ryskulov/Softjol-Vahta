@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Управление проживанием — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'core:management' %}">Управление</a> · проживание</p>
+<div class="page-heading"><div><h1>Проживающие</h1><p class="muted">Добавляйте заселение вручную или удаляйте ошибочную запись. При добавлении сотрудник получит уведомление в личном кабинете.</p></div><a class="button button-secondary" href="{% url 'lodging:upload' %}">Загрузить вахту</a></div>
+
+<section class="manual-stay-layout">
+    <div class="card manual-stay-form">
+        <p class="eyebrow">Ручная операция</p>
+        <h2>Заселить сотрудника</h2>
+        <p class="muted">Система проверит лагерь, пол, смену, даты и свободность койки.</p>
+        <form method="post" class="form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}<div class="form-row"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+            <button class="button" type="submit">Сохранить заселение →</button>
+        </form>
+    </div>
+    <aside class="card stay-rules"><h3>Проверки перед сохранением</h3><ul><li>Койка относится к лагерю сотрудника.</li><li>Комната работает и подходит по полу.</li><li>На койке нет другого проживания в эти даты.</li><li>В комнате не пересекаются сотрудники одной смены.</li></ul></aside>
+</section>
+
+<section class="section-block">
+    <div class="page-heading"><div><h2>Записи о проживании</h2><p class="muted">Показаны последние 300 записей. Удаление сразу убирает заселение и связанное уведомление.</p></div></div>
+    <form method="get" class="stay-search"><label for="stay-search">Поиск по сотруднику, табельному номеру или комнате</label><div><input id="stay-search" type="search" name="q" value="{{ search }}" placeholder="Например, 1005 или П1-101"><button class="button button-secondary" type="submit">Найти</button></div></form>
+    {% if stays %}<div class="card table-wrap"><table><thead><tr><th>Сотрудник</th><th>Лагерь</th><th>Комната и койка</th><th>Период</th><th>Источник</th><th>Действие</th></tr></thead><tbody>
+    {% for stay in stays %}<tr><td><strong>{{ stay.employee.full_name }}</strong><br><span class="muted">Таб. № {{ stay.employee.tab_number }} · {{ stay.employee.get_shift_type_display }} смена</span></td><td>{{ stay.bed.room.building.camp.name }}</td><td>{{ stay.bed.room.building.code }} · {{ stay.bed.room.number }}<br><span class="muted">{{ stay.bed.code }}</span></td><td>{{ stay.check_in|date:"d.m.Y" }} — {{ stay.check_out|date:"d.m.Y" }}{% if stay.check_in <= today and stay.check_out > today %}<br><span class="stay-status">Проживает сейчас</span>{% endif %}</td><td>{% if stay.allocation_batch %}<a href="{% url 'lodging:allocation_result' stay.allocation_batch_id %}">Excel: {{ stay.allocation_batch.source_filename|truncatechars:24 }}</a>{% else %}Вручную / импорт{% endif %}</td><td><form method="post" action="{% url 'lodging:delete_stay' stay.id %}" onsubmit="return confirm('Удалить проживание {{ stay.employee.full_name|escapejs }} в комнате {{ stay.bed.room.number|escapejs }}?');">{% csrf_token %}<button class="button button-danger" type="submit">Удалить</button></form></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="card empty-state">Записей не найдено. Добавьте заселение вручную или загрузите Excel-файл вахты.</div>{% endif %}
+</section>
+{% endblock %}

@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific local data
+*.sqlite3-wal
+*.sqlite3-shm
+employee_initial_credentials.csv
+employee_credentials_*.csv
+media/
+/сотрудники.csv
+/койко_места.csv
+/заселение_на_*.csv

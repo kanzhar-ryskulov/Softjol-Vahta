@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'core:management' %}">Панель управления</a></p>
+<h1>{{ title }}</h1>
+<p>{{ description }}</p>
+<form method="post" enctype="multipart/form-data" class="card form-card">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}<div class="form-row"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+    <button class="button" type="submit">Импортировать</button>
+</form>
+{% if output %}<section class="section-block card"><h2>Результат импорта</h2><pre>{{ output }}</pre>{% if credentials_ready %}<p><a class="button" href="{% url 'core:download_credentials' %}">Скачать логины и начальные пароли</a></p><p>Сохраните файл в защищённом месте и передайте данные сотрудникам.</p>{% endif %}</section>{% endif %}
+{% endblock %}
