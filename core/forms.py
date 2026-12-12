@@ -2,8 +2,17 @@ from django import forms
 
 
 class CSVImportForm(forms.Form):
-    file = forms.FileField(label="CSV-файл", help_text="Формат CSV, разделитель столбцов — точка с запятой.")
-    schedule_file = forms.FileField(label="CSV расписания", required=False)
+    file = forms.FileField(
+        label="CSV-файл",
+        help_text="CSV, разделитель — точка с запятой или запятая.",
+        widget=forms.FileInput(attrs={"accept": ".csv,text/csv"}),
+    )
+    schedule_file = forms.FileField(
+        label="CSV расписания",
+        required=False,
+        help_text="Выберите второй файл: дни недели и время занятий.",
+        widget=forms.FileInput(attrs={"accept": ".csv,text/csv"}),
+    )
 
     def __init__(self, *args, sports=False, **kwargs):
         super().__init__(*args, **kwargs)

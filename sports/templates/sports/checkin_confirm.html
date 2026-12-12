@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Отметка посещения — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow">QR-отметка · {{ session_date|date:"d.m.Y" }}</p>
+<section class="card checkin-confirm-card">
+    {% if already_checked_in %}
+    <p class="eyebrow">Посещение уже отмечено</p><h1>{{ slot.slot_type }}</h1><p>{{ slot.sport_object.name }} · {{ slot.start_time }}–{{ slot.end_time }}</p><a class="button" href="{% url 'sports:schedule' %}">К моему расписанию</a>
+    {% else %}
+    <p class="eyebrow">Подтверждение посещения</p><h1>{{ slot.slot_type }}</h1><p>{{ slot.sport_object.name }} · {{ slot.get_weekday_display }}, {{ slot.start_time }}–{{ slot.end_time }}</p><p class="muted">Запись оформлена на {{ booking.employee.full_name }}. Нажмите кнопку, чтобы отметить приход.</p>
+    <form method="post">{% csrf_token %}<button class="button" type="submit">Подтвердить, что я пришёл</button></form>
+    {% endif %}
+</section>
+{% endblock %}

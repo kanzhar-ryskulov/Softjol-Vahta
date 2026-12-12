@@ -56,6 +56,14 @@
         <article class="card"><span class="role-number">03</span><h2>Панель управления</h2><p>Справочники лагерей, сотрудников, комнат, спортивных объектов и история загрузок.</p><a class="button button-secondary" href="{% url 'core:management' %}">Открыть управление →</a></article>
     </div>
     <div class="actions"><a class="button button-secondary" href="{% url 'admin:index' %}">Расширенная админка</a></div>
+{% elif instructor %}
+    <p class="eyebrow">Кабинет тренера</p>
+    <h1>Здравствуйте, {{ instructor.full_name }}</h1>
+    <p class="muted">Здесь можно открыть списки записавшихся, отмечать посещение и показывать QR-код для отметки сотрудниками.</p>
+    <div class="grid manager-shortcuts">
+        <article class="card"><span class="role-number">01</span><h2>Занятия и посещаемость</h2><p>Выберите тренировку, проверьте список записей и отметки сотрудников за нужную дату.</p><a class="button" href="{% url 'sports:trainer_dashboard' %}">Открыть занятия →</a></article>
+        <article class="card"><span class="role-number">02</span><h2>Ваши объекты</h2><p>{% for object in instructor.sport_objects.all %}{{ object.name }}{% if not forloop.last %}, {% endif %}{% empty %}Пока не назначены. Попросите руководителя связать аккаунт с объектами.{% endfor %}</p><a class="button button-secondary" href="{% url 'sports:trainer_dashboard' %}">Расписание тренера →</a></article>
+    </div>
 {% else %}
     <p class="eyebrow">Личный кабинет</p><h1>Профиль сотрудника не привязан</h1>
     <div class="card empty-state">Обратитесь к руководителю, чтобы привязать аккаунт к вашему табельному номеру.</div>

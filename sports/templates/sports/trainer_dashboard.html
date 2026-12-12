@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Занятия тренера — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow">Кабинет тренера · {{ today|date:"d.m.Y" }}</p>
+<h1>Мои занятия</h1>
+<p class="muted">Откройте список группы, чтобы видеть отметки за выбранную дату. QR-код доступен в день занятия по расписанию.</p>
+{% if entries %}<div class="card table-wrap"><table><thead><tr><th>День</th><th>Время</th><th>Занятие и объект</th><th>Записано</th><th>Пришли сегодня</th><th></th></tr></thead><tbody>
+{% for item in entries %}<tr><td>{{ item.slot.get_weekday_display }}</td><td>{{ item.slot.start_time }}–{{ item.slot.end_time }}</td><td><strong>{{ item.slot.slot_type }}</strong><br><span class="muted">{{ item.slot.sport_object.name }} · {{ item.slot.sport_object.camp.name }}</span></td><td>{{ item.booked }}/{{ item.capacity }}</td><td>{{ item.present }}</td><td class="table-actions"><a class="button button-secondary" href="{% url 'sports:attendance' item.slot.id %}">Посещаемость</a>{% if item.is_today %}<a class="button" href="{% url 'sports:checkin_qr' item.slot.id %}">QR-код</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card empty-state"><h2>Занятия пока не назначены</h2><p>Попросите руководителя создать аккаунт тренера и привязать к нему спортивные объекты в админке.</p></div>{% endif %}
+{% endblock %}

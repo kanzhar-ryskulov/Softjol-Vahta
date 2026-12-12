@@ -15,7 +15,7 @@
         <nav aria-label="Основная навигация">
             {% if user.is_authenticated %}
                 <a href="{% url 'core:account' %}">Мой кабинет</a>
-                <a href="{% url 'sports:schedule' %}">Спортзал</a>
+                {% if user.sport_instructor_profile %}<a href="{% url 'sports:trainer_dashboard' %}">Кабинет тренера</a>{% elif user.is_staff %}<a href="{% url 'sports:trainer_dashboard' %}">Спорт · тренеры</a><a href="{% url 'sports:schedule' %}">Спортзал</a>{% else %}<a href="{% url 'sports:schedule' %}">Спортзал</a>{% endif %}
                 {% if user.is_staff %}<a href="{% url 'lodging:rooms' %}">Комнаты</a><a href="{% url 'lodging:manage_stays' %}">Проживающие</a><a href="{% url 'core:management' %}">Управление</a><a href="{% url 'admin:index' %}">Админка</a>{% endif %}
                 <form method="post" action="{% url 'core:logout' %}" class="nav-form">{% csrf_token %}<button type="submit" class="link-button">Выйти</button></form>
             {% else %}<a href="{% url 'core:login' %}">Войти</a>{% endif %}

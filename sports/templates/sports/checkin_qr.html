@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}QR-код занятия — Джеруй{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'sports:trainer_dashboard' %}">Кабинет тренера</a> · отметка присутствия</p>
+<div class="qr-page card">
+    <div><p class="eyebrow">{{ today|date:"d.m.Y" }} · {{ slot.get_weekday_display }} · {{ slot.start_time }}–{{ slot.end_time }}</p><h1>{{ slot.slot_type }}</h1><p class="muted">{{ slot.sport_object.name }} · {{ slot.sport_object.camp.name }}</p>
+    <ol><li>Попросите сотрудника открыть камеру телефона.</li><li>Наведите камеру на QR-код и откройте ссылку.</li><li>Сотрудник должен войти в аккаунт и быть записан на это занятие.</li></ol>
+    <p class="qr-expiry">QR-код действителен сегодня и не более 12 часов. Сотрудник подтвердит отметку после сканирования. Откройте сайт на телефоне по адресу, доступному в сети лагеря; адрес localhost для телефона не подойдёт.</p>
+    <a class="button button-secondary" href="{% url 'sports:attendance' slot.id %}?date={{ today|date:'Y-m-d' }}">Открыть список и отметки →</a></div>
+    <img class="qr-image" src="{{ qr_image }}" alt="QR-код для отметки на занятии">
+</div>
+{% endblock %}

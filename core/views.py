@@ -40,6 +40,7 @@ class PortalLogoutView(LogoutView):
 @login_required
 def account(request):
     employee = getattr(request.user, "employee_profile", None)
+    instructor = getattr(request.user, "sport_instructor_profile", None)
     stays = []
     bookings = []
     notifications = []
@@ -76,6 +77,7 @@ def account(request):
         "current_stay": current_stay,
         "next_stay": next_stay,
         "unread_notifications": unread_notifications,
+        "instructor": instructor,
     })
 
 

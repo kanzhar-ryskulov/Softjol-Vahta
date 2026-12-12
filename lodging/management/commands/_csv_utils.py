@@ -1,15 +1,29 @@
 import csv
+from io import StringIO
 
 
 def read_rows(path):
-    with open(path, encoding="utf-8-sig", newline="") as source:
-        sample = source.read(4096)
-        source.seek(0)
+    with open(path, "rb") as source:
+        content = source.read()
+    text = None
+    for encoding in ("utf-8-sig", "utf-16", "cp1251"):
         try:
-            dialect = csv.Sniffer().sniff(sample, delimiters=";,")
-        except csv.Error:
-            return list(csv.DictReader(source, delimiter=";"))
-        return list(csv.DictReader(source, dialect=dialect))
+            text = content.decode(encoding)
+            break
+        except UnicodeError:
+            continue
+    if text is None:
+        raise UnicodeError("Не удалось определить кодировку CSV. Сохраните файл в UTF-8.")
+
+    sample = text[:4096]
+    try:
+        dialect = csv.Sniffer().sniff(sample, delimiters=";,\t")
+    except csv.Error:
+        delimiter = max((";", ",", "\t"), key=sample.count)
+        rows = csv.DictReader(StringIO(text, newline=""), delimiter=delimiter)
+    else:
+        rows = csv.DictReader(StringIO(text, newline=""), dialect=dialect)
+    return [row for row in rows if any(str(value or "").strip() for value in row.values())]
 
 
 def value(row, *names, default=""):
